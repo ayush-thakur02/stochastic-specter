@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: MIT
 //! Statistical utility tests.
 
-use samplelab::distributions::{entropy, kl_divergence, softmax};
-use samplelab::stats::{chi_square_uniform, distinct_n, entropy_of_counts, mean_std};
+use stochastic_specter::distributions::{entropy, kl_divergence, softmax};
+use stochastic_specter::stats::{chi_square_uniform, distinct_n, entropy_of_counts, mean_std};
 
 #[test]
 fn uniform_counts_match_log_vocab() {

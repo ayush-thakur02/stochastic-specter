@@ -1,4 +1,4 @@
-# samplelab
+# stochastic-specter
 
 Reference implementations and statistical checks for LLM decoding strategies, written in
 Rust with no external crates. The crate operates on plain logits vectors and a

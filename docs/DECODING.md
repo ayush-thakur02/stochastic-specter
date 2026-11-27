@@ -1,4 +1,4 @@
-# samplelab decoding notes
+# stochastic-specter decoding notes
 
 ## 1. From logits to probabilities
 

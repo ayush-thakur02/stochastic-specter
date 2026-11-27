@@ -4,11 +4,11 @@
 use std::collections::HashMap;
 use std::path::Path;
 
-use samplelab::distributions::softmax;
-use samplelab::rng::Rng;
-use samplelab::sampling::{Sampler, SamplingConfig, Strategy};
-use samplelab::stats::{chi_square_uniform, distinct_n, entropy_of_counts};
-use samplelab::Result;
+use stochastic_specter::distributions::softmax;
+use stochastic_specter::rng::Rng;
+use stochastic_specter::sampling::{Sampler, SamplingConfig, Strategy};
+use stochastic_specter::stats::{chi_square_uniform, distinct_n, entropy_of_counts};
+use stochastic_specter::Result;
 
 fn main() {
     if let Err(error) = run() {
@@ -32,7 +32,7 @@ fn run() -> Result<()> {
             print_usage();
             Ok(())
         }
-        other => Err(samplelab::Error::input(format!(
+        other => Err(stochastic_specter::Error::input(format!(
             "unknown command {other:?}; run with --help"
         ))),
     }
@@ -67,7 +67,7 @@ fn sample(options: &HashMap<String, String>) -> Result<()> {
         strategy_name(&sampler.config().strategy),
         sampler.config().temperature
     );
-    println!("base_entropy={:.6}", samplelab::stats::distribution_entropy(&probabilities)?);
+    println!("base_entropy={:.6}", stochastic_specter::stats::distribution_entropy(&probabilities)?);
     println!("sample_entropy={entropy:.6}");
     println!("distinct_1={distinct:.6}");
     println!("chi_square={chi_square:.6} dof={dof}");
@@ -154,7 +154,7 @@ fn compare(options: &HashMap<String, String>) -> Result<()> {
 fn stats(options: &HashMap<String, String>) -> Result<()> {
     let raw = options
         .get("--counts")
-        .ok_or_else(|| samplelab::Error::input("--counts is required"))?;
+        .ok_or_else(|| stochastic_specter::Error::input("--counts is required"))?;
     let counts = parse_counts(raw)?;
     let entropy = entropy_of_counts(&counts)?;
     let (chi_square, dof) = chi_square_uniform(&counts)?;
@@ -178,7 +178,7 @@ fn config_from_options(options: &HashMap<String, String>) -> Result<SamplingConf
         Some("mirostat-v1") | Some("mirostat_v1") => Strategy::MirostatV1,
         Some("mirostat-v2") | Some("mirostat_v2") => Strategy::MirostatV2,
         Some(other) => {
-            return Err(samplelab::Error::input(format!(
+            return Err(stochastic_specter::Error::input(format!(
                 "unknown strategy {other:?}"
             )))
         }
@@ -203,26 +203,26 @@ fn config_from_options(options: &HashMap<String, String>) -> Result<SamplingConf
 fn logits_from_options(options: &HashMap<String, String>, rng: &mut Rng) -> Result<Vec<f64>> {
     if let Some(path) = options.get("--logits") {
         let text = std::fs::read_to_string(Path::new(path.as_str()))
-            .map_err(|error| samplelab::Error::Io(error.to_string()))?;
+            .map_err(|error| stochastic_specter::Error::Io(error.to_string()))?;
         let logits = text
             .split_whitespace()
             .map(|token| {
                 token
                     .parse::<f64>()
-                    .map_err(|_| samplelab::Error::parse("logit is not numeric"))
+                    .map_err(|_| stochastic_specter::Error::parse("logit is not numeric"))
             })
             .collect::<Result<Vec<f64>>>()?;
         if logits.is_empty() {
-            return Err(samplelab::Error::input("logits file is empty"));
+            return Err(stochastic_specter::Error::input("logits file is empty"));
         }
         if logits.len() < 2 {
-            return Err(samplelab::Error::input("at least two logits are required"));
+            return Err(stochastic_specter::Error::input("at least two logits are required"));
         }
         return Ok(logits);
     }
     let vocab = usize_option(options, "--vocab", 64)?;
     if vocab < 2 {
-        return Err(samplelab::Error::input("--vocab must be at least 2"));
+        return Err(stochastic_specter::Error::input("--vocab must be at least 2"));
     }
     let mut logits = Vec::with_capacity(vocab);
     for index in 0..vocab {
@@ -252,11 +252,11 @@ fn parse_counts(raw: &str) -> Result<Vec<usize>> {
         .map(|token| {
             token
                 .parse::<usize>()
-                .map_err(|_| samplelab::Error::input("counts must be unsigned integers"))
+                .map_err(|_| stochastic_specter::Error::input("counts must be unsigned integers"))
         })
         .collect::<Result<Vec<usize>>>()?;
     if counts.len() < 2 {
-        return Err(samplelab::Error::input("provide at least two counts"));
+        return Err(stochastic_specter::Error::input("provide at least two counts"));
     }
     Ok(counts)
 }
@@ -293,7 +293,7 @@ fn usize_option(options: &HashMap<String, String>, name: &str, default: usize) -
     match options.get(name) {
         Some(value) => value
             .parse()
-            .map_err(|_| samplelab::Error::input(format!("{name} must be an integer"))),
+            .map_err(|_| stochastic_specter::Error::input(format!("{name} must be an integer"))),
         None => Ok(default),
     }
 }
@@ -302,7 +302,7 @@ fn u64_option(options: &HashMap<String, String>, name: &str, default: u64) -> Re
     match options.get(name) {
         Some(value) => value
             .parse()
-            .map_err(|_| samplelab::Error::input(format!("{name} must be an integer"))),
+            .map_err(|_| stochastic_specter::Error::input(format!("{name} must be an integer"))),
         None => Ok(default),
     }
 }
@@ -311,7 +311,7 @@ fn f64_option(options: &HashMap<String, String>, name: &str, default: f64) -> Re
     match options.get(name) {
         Some(value) => value
             .parse()
-            .map_err(|_| samplelab::Error::input(format!("{name} must be numeric"))),
+            .map_err(|_| stochastic_specter::Error::input(format!("{name} must be numeric"))),
         None => Ok(default),
     }
 }
@@ -319,10 +319,10 @@ fn f64_option(options: &HashMap<String, String>, name: &str, default: f64) -> Re
 fn print_usage() {
     println!(
         "\
-samplelab — decoding strategies and distribution checks
+stochastic-specter — decoding strategies and distribution checks
 
 USAGE:
-  samplelab <command> [options]
+  stochastic-specter <command> [options]
 
 COMMANDS:
   sample    Draw tokens and print distribution summaries

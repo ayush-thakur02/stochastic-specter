@@ -1,0 +1,25 @@
+[package]
+name = "stochastic-specter"
+version = "0.1.0"
+edition = "2021"
+description = "Reference decoding strategies and statistical checks for LLM sampling"
+license = "MIT"
+readme = "README.md"
+keywords = ["sampling", "llm", "decoding", "statistics"]
+categories = ["science", "algorithms"]
+
+[lib]
+name = "stochastic_specter"
+path = "src/lib.rs"
+
+[[bin]]
+name = "stochastic-specter"
+path = "src/main.rs"
+
+[[bin]]
+name = "bench"
+path = "benches/bench.rs"
+
+[profile.release]
+opt-level = 3
+lto = "thin"

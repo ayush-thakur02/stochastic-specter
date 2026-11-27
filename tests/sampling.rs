@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: MIT
 //! Sampling strategy invariants.
 
-use samplelab::rng::Rng;
-use samplelab::sampling::{Sampler, SamplingConfig, Strategy};
+use stochastic_specter::rng::Rng;
+use stochastic_specter::sampling::{Sampler, SamplingConfig, Strategy};
 
 #[test]
 fn greedy_selects_the_argmax() {

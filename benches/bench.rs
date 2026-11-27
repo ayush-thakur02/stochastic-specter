@@ -4,8 +4,8 @@
 use std::hint::black_box;
 use std::time::Instant;
 
-use samplelab::rng::Rng;
-use samplelab::sampling::{Sampler, SamplingConfig, Strategy};
+use stochastic_specter::rng::Rng;
+use stochastic_specter::sampling::{Sampler, SamplingConfig, Strategy};
 
 fn measure<F>(name: &str, vocab: usize, samples: usize, repetitions: usize, mut operation: F)
 where
